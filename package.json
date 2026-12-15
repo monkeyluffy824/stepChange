@@ -1,0 +1,21 @@
+{
+  "name": "stepchange",
+  "version": "1.0.0",
+  "description": "A performace tool written in js based on Apache octava",
+  "main": "index.js",
+  "scripts": {
+    "test": ""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/monkeyluffy824/stepChange.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/monkeyluffy824/stepChange/issues"
+  },
+  "homepage": "https://github.com/monkeyluffy824/stepChange#readme",
+  "type": "module"
+}
