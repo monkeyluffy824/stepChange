@@ -1,7 +1,7 @@
 /**
  * Seeded random number generator (mulberry32).
  * @param {number} seed
- * @returns {() => number} returns a number from 0 (included) to 1 (excluded) on each call
+ * @returns {() => number} returns a number from 0 (included) to 1 (excluded) on each call // stanard function noty built by me
  */
 export function mulberry32(seed) {
   let a = seed | 0;
