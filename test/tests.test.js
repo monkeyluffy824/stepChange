@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { welchT } from '../src/tests.js';
+import {  makeSeries } from '../src/generate.js';
+import { welchT, tTestP } from '../src/tests.js';
+import {  permutationTest } from '../src/permutation.js';
 
 const close = (a, b, tol = 1e-6) => Math.abs(a - b) < tol;
 const before = [100, 102, 99, 101, 100];
@@ -31,4 +33,30 @@ test('inputs are not changed', () => {
   const a = [3, 1, 2], b = [6, 4, 5];
   welchT(a, b);
   assert.deepEqual([a, b], [[3, 1, 2], [6, 4, 5]]);
+});
+
+test('tTestP: worked example matches SciPy', () =>
+  assert.ok(close(tTestP(before, after), 7.071086608820116e-7, 1e-12)));
+test('tTestP: different sizes and noise match SciPy', () =>
+  assert.ok(close(tTestP([10, 12, 11, 13], [14, 18, 11, 20, 16, 17]), 0.016668014830092656, 1e-9)));
+test('tTestP: a noisy gap is not convincing', () =>
+  assert.ok(close(tTestP([90, 112, 89, 111, 100], [100, 122, 99, 121, 110]), 0.1890322574976098, 1e-9)));
+test('tTestP: equal means give p = 1', () => assert.ok(close(tTestP([1, 2, 3], [1, 2, 3]), 1, 1e-9)));
+test('tTestP: slower and faster give the same p', () =>
+  assert.ok(close(tTestP(before, after), tTestP(after, before), 1e-15)));
+test('tTestP: a huge t still gives a p above 0', () => {
+  const quiet = makeSeries({ n: 20, level: 100, noise: 0.1, seed: 1 });
+  const slow = makeSeries({ n: 20, level: 110, noise: 0.1, seed: 2 });
+  const p = tTestP(quiet, slow);
+  assert.ok(p > 0 && p < 1e-20, `p was ${p}`);
+});
+test('tTestP: no noise at all', () => {
+  assert.equal(tTestP([3, 3, 3], [31, 31, 31]), 0);
+  assert.ok(close(tTestP([3, 3, 3], [3, 3, 3]), 1, 1e-9));
+});
+test('tTestP: half of p is close to the permutation test', () => {
+  const b = makeSeries({ n: 20, level: 100, noise: 4, seed: 10 });
+  const a = makeSeries({ n: 20, level: 102, noise: 4, seed: 11 });
+  const shuffled = permutationTest(b, a, { shuffles: 20000 });
+  assert.ok(close(tTestP(b, a) / 2, shuffled, 0.02), `${tTestP(b, a) / 2} vs ${shuffled}`);
 });

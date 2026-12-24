@@ -17,5 +17,8 @@
     "url": "https://github.com/monkeyluffy824/stepChange/issues"
   },
   "homepage": "https://github.com/monkeyluffy824/stepChange#readme",
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "jstat": "^1.9.6"
+  }
 }
