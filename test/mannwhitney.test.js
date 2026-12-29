@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ranks, mannWhitneyU } from '../src/tests.js';
+import { ranks, mannWhitneyU, mannWhitneyP,tTestP } from '../src/tests.js';
 
 const cases = JSON.parse(readFileSync(new URL('./fixtures/mannwhitney.json', import.meta.url), 'utf8'));
 
@@ -34,3 +34,27 @@ for (const c of cases) {
   test(`mannWhitneyU matches SciPy: ${c.name}`, () =>
     assert.equal(mannWhitneyU(c.before, c.after), c.u));
 }
+
+const agrees = (mine, scipy) => Math.abs(mine - scipy) <= 1e-6 * Math.max(mine, scipy);
+
+for (const c of cases) {
+  test(`mannWhitneyP matches SciPy: ${c.name}`, () => {
+    const p = mannWhitneyP(c.before, c.after);
+    assert.ok(agrees(p, c.p), `mine ${p}, SciPy ${c.p}`);
+  });
+}
+test('mannWhitneyP: identical runs give p = 1', () =>
+  assert.equal(mannWhitneyP([7, 7, 7], [7, 7, 7]), 1));
+test('mannWhitneyP: U exactly in the middle gives p = 1', () =>
+  assert.ok(agrees(mannWhitneyP([1, 4], [2, 3]), 1)));
+test('mannWhitneyP: slower and faster give the same p', () => {
+  const x = [10, 12, 11, 13];
+  const y = [14, 18, 11, 20, 16, 17];
+  assert.ok(agrees(mannWhitneyP(x, y), mannWhitneyP(y, x)));
+});
+test('catches the slowdown that the t-test misses', () => {
+  const before = [50, 51, 49, 50, 52, 50, 51, 49];
+  const after = [55, 56, 54, 55, 57, 55, 56, 250];
+  assert.ok(tTestP(before, after) > 0.2);
+  assert.ok(mannWhitneyP(before, after) < 0.001);
+});

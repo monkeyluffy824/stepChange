@@ -36,7 +36,6 @@ export function ranks(values){
     order.sort((x,y)=>x.value-y.value);
     const result = [];
     let start =0;
-    console.log(order);
     while(start < order.length){
         let end = start;
         while(end + 1 < order.length &&
@@ -63,6 +62,29 @@ export function mannWhitneyU(before,after){
     }
 
     return sum - ((after.length*(after.length+1))/2)
+}
+
+
+export function mannWhitneyP(before,after){
+    const U = mannWhitneyU(before,after);
+
+    const all = [...before,...after];
+    const n = all.length;
+    const pairs = before.length * after.length;
+
+    let ties =0;
+    for(const val of all){
+        const equal = all.filter(value=>value===val).length;
+        ties += equal*equal -1;
+    }
+
+    const spread = Math.sqrt((pairs/12)*(n+1-ties/(n*(n-1))));
+    if(spread===0) return 1;
+    const distance = Math.max(0,Math.abs(U-pairs/2) - 0.5);
+
+    const z = distance/spread;
+
+    return 2* jStat.normal.cdf(-z,0,1);
 }
 
 function whitnwyValidation(before,after){
